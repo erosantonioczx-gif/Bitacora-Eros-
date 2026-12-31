@@ -1,0 +1,9 @@
+{
+  "appId": "mx.bitacoramed.app",
+  "appName": "BitácoraMed",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false
+  }
+}
