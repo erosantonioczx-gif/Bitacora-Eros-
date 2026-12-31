@@ -1,56 +1,23 @@
-# BitácoraMed — Paquete APK (Capacitor + GitHub Actions) y PWA
+# BitácoraMed v2 — Bitácora Clínica e Informe Final (IMP)
 
-Este paquete contiene la aplicación **BitácoraMed** 100% funcional offline (`www/index.html`) lista para:
-1. **Compilar un `.apk` real para Android** gratis en la nube usando GitHub Actions (sin instalar Android Studio en una PC).
-2. **Instalarla como app web (PWA)** desde Chrome en tu teléfono en 2 minutos.
+Aplicación offline (PWA + APK Android vía Capacitor 6) para el Internado Médico de Pregrado.
 
----
+## Qué incluye la v2
+- **Base original preservada**: perfil personalizado, bitácora de atenciones, fotos comprimidas en IndexedDB, tabla mensual editable, secciones del Informe Final (`2.2`–`2.6`, `3`, `4`, `5`, `6`, `8`), exportación a Word (`.doc` Arial 12 pt), PDF/Imprimir, HTML imprimible, CSV/Excel y respaldo completo en JSON (incluye fotos, turnos, permutas y auditorías NOM-004).
+- **Catálogo ampliado a 520 códigos CIE-10** (los 67 originales + 453 códigos clínicos frecuentes de atención primaria y hospital general) con buscador/explorador en vivo.
+- **Bloqueo con PIN (4–6 dígitos)** opcional, con hash SHA-256 (compatible también en `file://` y WebView de Android).
+- **Turnos y Guardias (`G`, `PG`, `N`, `D`, `V`, `C`)**: calendario mensual interactivo, generador automático de guardias (`ABC`, `ABCD`, `1×3`, `1×4`), resumen de horas, **permutas** y exportación **`.ics`** compatible con Google Calendar y calendario de Android.
+- **Checklist NOM-004-SSA3-2012**: auditorías de expediente clínico por tipo de documento (Historia clínica, Nota de evolución, Referencia/traslado, Interconsulta, Pre/Postoperatoria, Egreso, Consentimiento informado, Hoja de urgencias, Receta médica y criterios transversales).
+- **Escalas y Calculadoras Clínicas**: Apgar, Silverman-Anderson, CHA₂DS₂-VASc y Wells (TVP y TEP), con botón para copiar o enviar a una nota de atención.
+- **Auto-redacción 2.2–2.4** del Informe Final desde tus registros y fotos reales.
+- **Gráficas SVG offline** (sin internet ni librerías externas): barras apiladas mensuales, dona Intramural/Extramural, primera vs subsecuente, distribución por tipo, top CIE-10 y resumen mensual de turnos.
+- **Compatibilidad Capacitor / Android**: `viewport-fit=cover`, `safe-area-inset-*`, Service Worker solo en HTTP(S), exportación nativa con `@capacitor/filesystem` + `@capacitor/share`.
 
-## Opción 1: Obtener el archivo `.apk` instalable (GitHub Actions)
+## Cómo actualizar tu repositorio en GitHub (`Bitacora-Eros-`)
+1. Sube el contenido de este ZIP reemplazando los archivos existentes en la rama `main` (incluyendo `www/index.html`, `www/sw.js`, `www/manifest.json`, `www/icon-*.png`, `package.json`, `capacitor.config.json`, `resources/icon.png`, `android-icons/` y `.github/workflows/`).
+2. Ve a **Actions** en GitHub:
+   - **Desplegar PWA en GitHub Pages** actualizará automáticamente tu web app.
+   - **Compilar APK de BitácoraMed** generará el artefacto `BitacoraMed-v2-APK` descargable para instalar en Android.
 
-1. Crea una cuenta gratuita en [GitHub](https://github.com) si aún no tienes una.
-2. Crea un **nuevo repositorio** llamado `BitacoraMed` (puede ser *Private* o *Public*).
-3. Descomprime este `.zip` y **sube todo el contenido de la carpeta `BitacoraMed/`** a la raíz del repositorio (es decir, `package.json`, `capacitor.config.json`, la carpeta `www/`, `android-icons/` y la carpeta `.github/workflows/` deben quedar en el nivel principal del repo).
-   - *Tip:* si subes archivos desde la web de GitHub, asegúrate de incluir la carpeta oculta `.github`. En PC/Mac usa **GitHub Desktop** o `git push` para que `.github` se suba sin problemas. Si prefieres subirlo desde el navegador del teléfono, crea manualmente el archivo `.github/workflows/build-apk.yml` pegando su contenido.
-4. En tu repositorio, abre la pestaña **Actions**.
-   - Verás ejecutarse el flujo **"Compilar APK de BitácoraMed"** (o dale a *Run workflow*).
-   - Tarda unos **3 a 5 minutos**.
-5. Cuando termine con palomita verde, entra a la ejecución y baja hasta **Artifacts** → descarga **`BitacoraMed-APK`**.
-6. Descomprime el archivo descargado en tu teléfono (te dará `app-debug.apk`), tócalo para instalar y permite *"Instalar apps desconocidas"* cuando Android lo pida.
-
-### Notas importantes en el APK
-- Ya incluye los plugins `@capacitor/filesystem` y `@capacitor/share` conectados al botón de exportar **Word (.doc)**, **Excel/CSV**, **HTML imprimible** y **Respaldo JSON**, abriendo el menú nativo de Android para guardar o enviar por WhatsApp/Drive.
-- El botón **PDF / Imprimir** intenta abrir el diálogo nativo de Android; si tu versión de WebView no lo abre, usa el botón **"HTML imprimible"**, ábrelo en Chrome y toca *Compartir → Imprimir → Guardar como PDF*.
-- El ícono de la app (`android-icons/`) se aplica automáticamente al compilar el APK.
-
----
-
-## Opción 2: Instalarla como PWA desde Chrome (sin compilar APK)
-
-### Opción 2A — Netlify Drop (la más rápida, 1 minuto)
-1. Entra a [app.netlify.com/drop](https://app.netlify.com/drop).
-2. Arrastra únicamente la carpeta **`www/`** de este `.zip`.
-3. Te dará una URL `https://...netlify.app`.
-4. Ábrela en **Chrome** en tu teléfono → menú `⋮` → **Instalar aplicación** / **Agregar a la pantalla principal**.
-
-### Opción 2B — GitHub Pages
-1. En tu repositorio de GitHub ve a **Settings → Pages → Source: GitHub Actions**.
-2. Ve a **Actions → "Publicar PWA en GitHub Pages" → Run workflow**.
-3. Abre la URL generada en Chrome e instálala en la pantalla de inicio.
-
----
-
-## ¿Prefieres conservar la versión exacta de la vista previa anterior?
-Solo reemplaza el archivo `www/index.html` por tu archivo `bitacoramed.html` renombrado a **`index.html`** antes de subirlo a GitHub o Netlify.
-
-## Migrar datos entre PWA y APK
-El almacenamiento local (`localStorage` e `IndexedDB`) está aislado por app/URL. Antes de cambiar de versión, ve a **Ajustes → Respaldo completo → Exportar JSON** (incluye registros, tabla, texto del informe y **todas las fotos**) e impórtalo en la nueva instalación.
-
-## Estructura del paquete
-- `www/index.html` — Aplicación completa offline (Inicio, Bitácora, Fotos, Informe, Ajustes, Arial 12 pt)
-- `www/manifest.json` y `www/sw.js` — Configuración PWA offline
-- `www/icon-*.png` — Íconos de la app
-- `android-icons/` — Íconos nativos Android para `mipmap-*`
-- `package.json` y `capacitor.config.json` — Configuración Capacitor 6
-- `.github/workflows/build-apk.yml` — Compilación automática del APK
-- `.github/workflows/deploy-pwa.yml` — Despliegue opcional a GitHub Pages
+## Respaldo antes de actualizar
+Si ya tienes datos guardados en la v1, usa **Ajustes → Exportar JSON** antes de instalar o limpiar caché, y luego **Importar JSON** en la v2. La v2 lee directamente tus claves `bm_profile`, `bm_records`, `bm_report` y la base IndexedDB `BitacoraMedDB`, conservando tus registros y fotos existentes.
