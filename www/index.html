@@ -1,0 +1,2330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B4F6C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="BitácoraMed" />
+  <title>BitácoraMed — Bitácora Clínica e Informe Final</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --primary: #0B4F6C;
+      --primary-light: #126E96;
+      --accent: #0D9488;
+      --accent-soft: #CCFBF1;
+      --bg: #F3F6F9;
+      --surface: #FFFFFF;
+      --surface-alt: #F8FAFC;
+      --text: #0F172A;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+      --danger: #DC2626;
+      --danger-soft: #FEE2E2;
+      --warn: #D97706;
+      --warn-soft: #FEF3C7;
+      --info: #0284C7;
+      --info-soft: #E0F2FE;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+      --nav-h: 68px;
+    }
+
+    body.dark {
+      --primary: #38BDF8;
+      --primary-light: #7DD3FC;
+      --accent: #2DD4BF;
+      --accent-soft: #134E4A;
+      --bg: #0B1220;
+      --surface: #131E31;
+      --surface-alt: #1A2840;
+      --text: #F1F5F9;
+      --text-muted: #94A3B8;
+      --border: #25344E;
+      --danger: #F87171;
+      --danger-soft: #450A0A;
+      --warn: #FBBF24;
+      --warn-soft: #451A03;
+      --info: #38BDF8;
+      --info-soft: #0C4A6E;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; height: 100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      font-size: 15px;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: linear-gradient(135deg, #0B4F6C 0%, #0D9488 100%);
+      color: #FFFFFF;
+      padding: max(12px, env(safe-area-inset-top)) 16px 12px;
+      box-shadow: 0 2px 12px rgba(11, 79, 108, 0.22);
+    }
+    .header-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    .brand-sub {
+      font-size: 11px;
+      opacity: 0.88;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 210px;
+    }
+    .status-chip {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.28);
+      white-space: nowrap;
+    }
+
+    /* Main container */
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px 14px calc(var(--nav-h) + max(18px, env(safe-area-inset-bottom)) + 20px);
+    }
+
+    .tab-panel { display: none; animation: fadeIn 0.18s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .muted { color: var(--text-muted); font-size: 13px; }
+    .small { font-size: 12px; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+    .kpi-val { font-size: 26px; font-weight: 800; margin: 2px 0; color: var(--primary); }
+    .kpi.teal .kpi-val { color: var(--accent); }
+    .kpi.amber .kpi-val { color: var(--warn); }
+    .kpi.blue .kpi-val { color: var(--info); }
+    .kpi-sub { font-size: 11px; color: var(--text-muted); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 44px;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: #0B4F6C; color: #FFFFFF; }
+    .btn-accent { background: #0D9488; color: #FFFFFF; }
+    .btn-outline {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); }
+    .btn-warn { background: var(--warn-soft); color: var(--warn); }
+    .btn-sm { min-height: 36px; padding: 6px 11px; font-size: 13px; border-radius: 10px; }
+    .btn-block { width: 100%; }
+
+    .actions-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .actions-row .btn {
+      flex-direction: column;
+      padding: 10px 6px;
+      font-size: 12px;
+      gap: 4px;
+      min-height: 60px;
+    }
+
+    /* Demo Banner */
+    .banner {
+      background: var(--info-soft);
+      border: 1px solid rgba(2,132,199,0.28);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    /* Badges */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .pill-intra { background: var(--info-soft); color: var(--info); }
+    .pill-extra { background: var(--accent-soft); color: var(--accent); }
+    .pill-first { background: var(--warn-soft); color: var(--warn); }
+    .pill-sub { background: var(--surface-alt); color: var(--text-muted); border: 1px solid var(--border); }
+    .pill-cie { background: rgba(11,79,108,0.12); color: var(--primary); font-family: ui-monospace, monospace; }
+    body.dark .pill-cie { background: rgba(56,189,248,0.15); }
+    .pill-demo { background: var(--danger-soft); color: var(--danger); }
+
+    /* List items */
+    .rec-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+    }
+    .rec-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .rec-type { font-weight: 700; color: var(--primary); font-size: 13px; }
+    .rec-meta { font-size: 12px; color: var(--text-muted); }
+    .rec-dx { font-size: 14.5px; font-weight: 700; margin: 3px 0 6px; }
+    .rec-tags { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .rec-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      justify-content: flex-end;
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .field { margin-bottom: 10px; position: relative; }
+    .field.full { grid-column: 1 / -1; }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    input, select, textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.16);
+    }
+    textarea { min-height: 82px; resize: vertical; }
+
+    .check-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .check-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-alt);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .check-chip input { width: auto; min-height: auto; margin: 0; }
+
+    /* Autocomplete dropdown */
+    .ac-list {
+      position: absolute;
+      left: 0; right: 0; top: 100%;
+      z-index: 80;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      max-height: 220px;
+      overflow-y: auto;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.16);
+      display: none;
+    }
+    .ac-list.open { display: block; }
+    .ac-item {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .ac-item:last-child { border-bottom: none; }
+    .ac-item:active, .ac-item:hover { background: var(--accent-soft); }
+    .ac-code { font-weight: 800; color: var(--primary); font-family: ui-monospace, monospace; margin-right: 6px; }
+
+    /* Filters / Segmented */
+    .segmented {
+      display: flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 3px;
+      gap: 3px;
+      margin-bottom: 10px;
+    }
+    .segmented button {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .segmented button.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    .filters-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    /* Photos Grid */
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .cat-box {
+      border: 1.5px dashed var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      background: var(--surface-alt);
+      cursor: pointer;
+    }
+    .cat-box.ok { border-style: solid; border-color: var(--accent); background: var(--accent-soft); }
+    .cat-box .cat-name { font-weight: 700; font-size: 13px; }
+    .cat-box .cat-status { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+    .cat-box.ok .cat-status { color: #0F766E; font-weight: 700; }
+    body.dark .cat-box.ok .cat-status { color: #99F6E4; }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .photo-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .photo-thumb {
+      width: 100%;
+      height: 138px;
+      object-fit: cover;
+      display: block;
+      background: #CBD5E1;
+      cursor: pointer;
+    }
+    .photo-body { padding: 9px; }
+    .photo-title { font-weight: 700; font-size: 13px; margin-bottom: 2px; }
+    .photo-meta { font-size: 11px; color: var(--text-muted); margin-bottom: 6px; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    table.data-table th, table.data-table td {
+      border: 1px solid var(--border);
+      padding: 7px 6px;
+      text-align: center;
+    }
+    table.data-table th {
+      background: #0B4F6C;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 12px;
+    }
+    table.data-table td.month-col { text-align: left; font-weight: 600; min-width: 105px; }
+    table.data-table td input {
+      min-height: 34px;
+      padding: 4px 6px;
+      text-align: center;
+      border-radius: 7px;
+      font-size: 13px;
+      width: 62px;
+    }
+    table.data-table tfoot td {
+      font-weight: 800;
+      background: var(--surface-alt);
+    }
+
+    /* Accordions */
+    details.sec-acc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      margin-bottom: 9px;
+      overflow: hidden;
+    }
+    details.sec-acc summary {
+      padding: 12px 14px;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    details.sec-acc summary::-webkit-details-marker { display: none; }
+    details.sec-acc summary::after { content: "▾"; font-size: 13px; color: var(--text-muted); }
+    details.sec-acc[open] summary::after { content: "▴"; }
+    details.sec-acc .sec-body { padding: 0 12px 12px; }
+
+    /* Report Preview */
+    .preview-box {
+      background: #FFFFFF;
+      color: #111827;
+      border: 1px solid #CBD5E1;
+      border-radius: 10px;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+      font-size: 12pt;
+      line-height: 1.5;
+    }
+    .preview-box h1, .preview-box h2, .preview-box h3 { color: #0B4F6C; font-family: Arial, sans-serif; }
+    .preview-box table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 11pt; }
+    .preview-box th, .preview-box td { border: 1px solid #334155; padding: 5px 8px; }
+    .preview-box th { background: #E2E8F0; color: #0F172A; }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      z-index: 50;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 6px 4px max(6px, env(safe-area-inset-bottom));
+      box-shadow: 0 -2px 14px rgba(15, 23, 42, 0.08);
+    }
+    .nav-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 2px;
+      min-height: 52px;
+      cursor: pointer;
+    }
+    .nav-btn svg { width: 22px; height: 22px; }
+    .nav-btn.active { color: var(--primary); }
+
+    /* FAB */
+    .fab {
+      position: fixed;
+      right: 16px;
+      bottom: calc(var(--nav-h) + max(12px, env(safe-area-inset-bottom)) + 10px);
+      z-index: 45;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #0B4F6C, #0D9488);
+      color: #FFFFFF;
+      box-shadow: 0 6px 20px rgba(11, 79, 108, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .fab.hidden { display: none; }
+
+    /* Modal / Drawer */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.58);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 10px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%;
+      max-width: 640px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 20px;
+      padding: 16px 16px max(18px, env(safe-area-inset-bottom));
+      box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-head h3 { margin: 0; font-size: 16px; }
+    .icon-btn {
+      border: none;
+      background: var(--surface-alt);
+      color: var(--text);
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--nav-h) + max(14px, env(safe-area-inset-bottom)) + 16px);
+      transform: translateX(-50%) translateY(20px);
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Print only */
+    #print-area { display: none; }
+    @media print {
+      body { background: #FFFFFF !important; color: #000000 !important; }
+      .app-header, main, .bottom-nav, .fab, .modal-backdrop, .toast { display: none !important; }
+      #print-area {
+        display: block !important;
+        font-family: Arial, sans-serif !important;
+        font-size: 12pt !important;
+        line-height: 1.5 !important;
+        color: #000000 !important;
+        padding: 0 !important;
+      }
+      #print-area h1, #print-area h2, #print-area h3 { color: #0B4F6C !important; font-family: Arial, sans-serif !important; }
+      #print-area table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 11pt; }
+      #print-area th, #print-area td { border: 1px solid #000000; padding: 5px 8px; }
+      #print-area th { background: #E2E8F0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .page-break { page-break-before: always; break-before: page; }
+      .photo-print-item { page-break-inside: avoid; break-inside: avoid; margin-bottom: 14px; }
+      @page { margin: 2cm; }
+    }
+
+    /* Progress bar */
+    .prog-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .prog-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0B4F6C, #0D9488);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Lightbox */
+    .lightbox-img { width: 100%; max-height: 62vh; object-fit: contain; border-radius: 10px; background: #000; }
+
+    /* Chart legend */
+    .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 4px; }
+
+    /* Bar detail tooltip */
+    .chart-note { font-size: 12px; font-weight: 600; color: var(--primary); min-height: 18px; margin-top: 6px; text-align: center; }
+  </style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          <path d="M12 8v6M9 11h6"></path>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">BitácoraMed</div>
+        <div class="brand-sub" id="header-sub">IMP · Hospital General de Jojutla</div>
+      </div>
+    </div>
+    <span class="status-chip" id="env-badge">Offline</span>
+  </div>
+</header>
+
+<main>
+  <!-- TAB 1: INICIO -->
+  <section id="tab-inicio" class="tab-panel active">
+    <div id="demo-banner" class="banner" style="display:none;">
+      <span><strong>Datos de ejemplo activos</strong> para que pruebes gráficos e informe.</span>
+      <button class="btn btn-sm btn-danger" onclick="clearDemoOnly()">Borrar ejemplos</button>
+    </div>
+
+    <div class="card" style="padding:12px 14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div>
+          <div style="font-weight:800;font-size:15.5px;" id="dash-name">Hola, Eros</div>
+          <div class="muted small" id="dash-period">Internado Médico de Pregrado · 2026–2027</div>
+        </div>
+        <span class="pill pill-extra" id="dash-months-pill">0 / 12 meses</span>
+      </div>
+      <div style="margin-top:9px;">
+        <div class="prog-track"><div class="prog-fill" id="dash-prog-bar" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Total atenciones</div>
+        <div class="kpi-val" id="kpi-total">0</div>
+        <div class="kpi-sub" id="kpi-first-sub">0 primera vez</div>
+      </div>
+      <div class="kpi blue">
+        <div class="kpi-label">Intramurales</div>
+        <div class="kpi-val" id="kpi-intra">0</div>
+        <div class="kpi-sub" id="kpi-intra-pct">0% del total</div>
+      </div>
+      <div class="kpi teal">
+        <div class="kpi-label">Extramurales</div>
+        <div class="kpi-val" id="kpi-extra">0</div>
+        <div class="kpi-sub" id="kpi-extra-pct">0% del total</div>
+      </div>
+      <div class="kpi amber">
+        <div class="kpi-label">Evidencia (fotos)</div>
+        <div class="kpi-val" id="kpi-photos">0</div>
+        <div class="kpi-sub" id="kpi-cat-sub">0 / 4 básicas listas</div>
+      </div>
+    </div>
+
+    <div class="actions-row">
+      <button class="btn btn-primary" onclick="openRecordModal()">
+        <span style="font-size:18px;">＋</span><span>Atención</span>
+      </button>
+      <button class="btn btn-accent" onclick="openPhotoModal()">
+        <span style="font-size:18px;">📷</span><span>Foto</span>
+      </button>
+      <button class="btn btn-outline" onclick="switchTab('informe')">
+        <span style="font-size:18px;">📄</span><span>Informe</span>
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Atenciones por mes</span>
+        <span class="muted small">Toca una barra</span>
+      </div>
+      <div id="chart-monthly"></div>
+      <div class="chart-note" id="chart-monthly-note"></div>
+      <div class="legend">
+        <span><i class="legend-dot" style="background:#0B4F6C"></i>Intramural</span>
+        <span><i class="legend-dot" style="background:#0D9488"></i>Extramural</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Distribución por tipo de atención</span></div>
+      <div id="chart-types"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Actividades con foto (básicas)</span>
+        <button class="btn btn-sm btn-outline" onclick="switchTab('fotos')">Ver galería</button>
+      </div>
+      <div class="cat-grid" id="dash-photo-cats"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Últimas atenciones</span>
+        <button class="btn btn-sm btn-outline" onclick="switchTab('bitacora')">Ver todas</button>
+      </div>
+      <div id="dash-recent"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: BITÁCORA -->
+  <section id="tab-bitacora" class="tab-panel">
+    <div class="segmented">
+      <button id="seg-lista" class="active" onclick="setBitacoraView('lista')">Lista</button>
+      <button id="seg-stats" onclick="setBitacoraView('stats')">Estadísticas</button>
+    </div>
+
+    <div id="bitacora-lista-view">
+      <div class="card" style="padding:10px;">
+        <div class="field" style="margin-bottom:8px;">
+          <input type="search" id="f-search" placeholder="Buscar diagnóstico, CIE-10 o nota..." oninput="renderBitacora()" />
+        </div>
+        <div class="filters-bar">
+          <select id="f-month" onchange="renderBitacora()">
+            <option value="">Todos los meses</option>
+          </select>
+          <select id="f-mod" onchange="renderBitacora()">
+            <option value="">Todas (Intra/Extra)</option>
+            <option value="Intramural">Solo Intramural</option>
+            <option value="Extramural">Solo Extramural</option>
+          </select>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="muted small" id="bit-count">0 registros</span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-sm btn-outline" onclick="exportCSV()">Excel / CSV</button>
+            <button class="btn btn-sm btn-primary" onclick="openRecordModal()">＋ Nueva</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="bitacora-list"></div>
+    </div>
+
+    <div id="bitacora-stats-view" style="display:none;">
+      <div class="card">
+        <div class="card-title"><span>Top diagnósticos (CIE-10)</span></div>
+        <div id="stats-dx"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>Distribución por sexo y grupo etario</span></div>
+        <div id="stats-demo"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>Resumen operativo</span></div>
+        <div id="stats-ops"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: FOTOS -->
+  <section id="tab-fotos" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>Evidencia por categoría</span>
+        <button class="btn btn-sm btn-accent" onclick="openPhotoModal()">＋ Subir foto</button>
+      </div>
+      <p class="muted small" style="margin:0 0 10px;">Las fotos se comprimen automáticamente (máx. 900 px) y se guardan offline en tu teléfono para no llenar la memoria.</p>
+      <div class="cat-grid" id="photo-cat-grid"></div>
+      <div class="field" style="margin-bottom:0;">
+        <select id="f-photo-cat" onchange="renderPhotos()">
+          <option value="">Todas las categorías</option>
+          <option>Charlas</option>
+          <option>Visitas</option>
+          <option>Controles</option>
+          <option>Campañas</option>
+          <option>Procedimientos</option>
+          <option>Sesiones / Otros</option>
+        </select>
+      </div>
+    </div>
+    <div class="photo-grid" id="photo-gallery"></div>
+  </section>
+
+  <!-- TAB 4: INFORME FINAL -->
+  <section id="tab-informe" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>Tabla mensual de atenciones</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-sm btn-accent" onclick="autofillTableFromLog()">⚡ Llenar con bitácora</button>
+          <button class="btn btn-sm btn-outline" onclick="addCustomMonthRow()">＋ Fila</button>
+        </div>
+      </div>
+      <p class="muted small" style="margin:0 0 10px;">Con un botón pasas los totales reales de tu bitácora a la tabla. También puedes editar cualquier celda manualmente.</p>
+      <div class="table-wrap">
+        <table class="data-table" id="annual-table">
+          <thead>
+            <tr>
+              <th>Mes / Período</th>
+              <th>Intra</th>
+              <th>Extra</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody id="annual-tbody"></tbody>
+          <tfoot>
+            <tr>
+              <td style="text-align:left;">TOTAL ANUAL</td>
+              <td id="t-intra">0</td>
+              <td id="t-extra">0</td>
+              <td id="t-total">0</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Exportar Informe Final (Arial 12 pt)</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+        <button class="btn btn-primary" onclick="exportWord()">📘 Word (.doc)</button>
+        <button class="btn btn-accent" onclick="exportPDF()">📕 PDF / Imprimir</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="btn btn-outline btn-sm" onclick="exportPrintableHTML()">🖨️ HTML imprimible</button>
+        <button class="btn btn-outline btn-sm" onclick="exportCSV()">📊 Excel / CSV</button>
+      </div>
+      <label class="check-chip" style="margin-top:10px;width:100%;">
+        <input type="checkbox" id="chk-include-photos" checked onchange="saveReportField('includePhotos', this.checked)" />
+        Incluir anexos fotográficos al exportar Word / PDF
+      </label>
+      <div id="native-export-note" class="muted small" style="margin-top:8px;display:none;">
+        Modo APK: al exportar Word, CSV o HTML imprimible se abrirá el menú de <strong>Compartir / Guardar</strong> de Android.
+      </div>
+    </div>
+
+    <div class="card" style="padding:10px;">
+      <div class="card-title" style="padding:4px 4px 0;"><span>Secciones del informe</span></div>
+      <div id="report-sections"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Vista previa (Arial 12 pt)</span>
+        <button class="btn btn-sm btn-outline" onclick="renderReportPreview()">Actualizar</button>
+      </div>
+      <div class="preview-box" id="report-preview"></div>
+    </div>
+  </section>
+
+  <!-- TAB 5: AJUSTES -->
+  <section id="tab-ajustes" class="tab-panel">
+    <div class="card">
+      <div class="card-title"><span>Datos de la carátula y perfil</span></div>
+      <div class="field"><label>Nombre completo</label><input id="p-name" oninput="saveProfile()" /></div>
+      <div class="form-grid">
+        <div class="field"><label>Rol / Cargo</label><input id="p-role" oninput="saveProfile()" /></div>
+        <div class="field"><label>Período</label><input id="p-period" placeholder="2026–2027" oninput="saveProfile()" /></div>
+      </div>
+      <div class="field"><label>Universidad / Institución</label><input id="p-univ" oninput="saveProfile()" /></div>
+      <div class="field"><label>Hospital / Unidad sede</label><input id="p-hosp" oninput="saveProfile()" /></div>
+      <div class="form-grid">
+        <div class="field"><label>Ciudad / Estado</label><input id="p-city" oninput="saveProfile()" /></div>
+        <div class="field"><label>Matrícula (opcional)</label><input id="p-id" oninput="saveProfile()" /></div>
+      </div>
+      <div class="field"><label>Tutor / Jefe de Enseñanza</label><input id="p-tutor" oninput="saveProfile()" /></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Apariencia</span></div>
+      <label class="check-chip" style="width:100%;justify-content:space-between;">
+        <span>Modo oscuro</span>
+        <input type="checkbox" id="chk-dark" onchange="toggleDark(this.checked)" />
+      </label>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Respaldo completo (incluye fotos)</span></div>
+      <p class="muted small" style="margin:0 0 10px;">Usa este respaldo si vas a cambiar de teléfono o pasar tus datos entre la versión web (PWA) y el APK.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="btn btn-primary" onclick="exportBackupJSON()">💾 Exportar JSON</button>
+        <button class="btn btn-outline" onclick="document.getElementById('import-json').click()">📥 Importar JSON</button>
+      </div>
+      <input type="file" id="import-json" accept="application/json,.json" style="display:none;" onchange="importBackupJSON(event)" />
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Almacenamiento y datos</span></div>
+      <div class="muted small" id="storage-info" style="margin-bottom:10px;">Calculando uso...</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+        <button class="btn btn-outline btn-sm" onclick="loadSampleData(true)">Cargar ejemplos</button>
+        <button class="btn btn-warn btn-sm" onclick="clearDemoOnly()">Borrar solo ejemplos</button>
+      </div>
+      <button class="btn btn-danger btn-block btn-sm" onclick="resetAllData()">Reiniciar toda la aplicación</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Privacidad y uso local</span></div>
+      <p class="muted small" style="margin:0;">
+        Todos tus registros, fotos e informes se guardan <strong>100% en tu dispositivo</strong> (sin servidores ni cuentas). Por buenas prácticas de confidencialidad médica, <strong>no captures nombres completos, CURP ni números de expediente identificables</strong> de pacientes en las notas ni fotos.
+      </p>
+      <p class="muted small" style="margin:8px 0 0;">BitácoraMed v1.0 · Formato de exportación en Arial 12 pt.</p>
+    </div>
+  </section>
+</main>
+
+<button class="fab" id="fab-add" aria-label="Nueva atención" onclick="onFabClick()">＋</button>
+
+<nav class="bottom-nav" aria-label="Navegación principal">
+  <div class="nav-inner">
+    <button class="nav-btn active" data-tab="inicio" onclick="switchTab('inicio')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+      <span>Inicio</span>
+    </button>
+    <button class="nav-btn" data-tab="bitacora" onclick="switchTab('bitacora')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+      <span>Bitácora</span>
+    </button>
+    <button class="nav-btn" data-tab="fotos" onclick="switchTab('fotos')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10.5" r="1.5"/><path d="M21 15l-5-5L5 19"/></svg>
+      <span>Fotos</span>
+    </button>
+    <button class="nav-btn" data-tab="informe" onclick="switchTab('informe')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>
+      <span>Informe</span>
+    </button>
+    <button class="nav-btn" data-tab="ajustes" onclick="switchTab('ajustes')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Ajustes</span>
+    </button>
+  </div>
+</nav>
+
+<!-- MODAL: REGISTRO DE ATENCIÓN -->
+<div class="modal-backdrop" id="modal-record" onclick="if(event.target===this) closeModal('modal-record')">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <h3 id="rec-modal-title">Nueva atención</h3>
+      <button class="icon-btn" onclick="closeModal('modal-record')">×</button>
+    </div>
+    <input type="hidden" id="r-id" />
+    <div class="form-grid">
+      <div class="field">
+        <label>Fecha *</label>
+        <input type="date" id="r-date" />
+      </div>
+      <div class="field">
+        <label>Tipo de atención *</label>
+        <select id="r-type">
+          <option>Consulta</option>
+          <option>Prenatal</option>
+          <option>Niño sano</option>
+          <option>Control crónico</option>
+          <option>Urgencia</option>
+          <option>Visita domiciliaria</option>
+          <option>Hospitalización</option>
+          <option>Procedimiento / Cirugía</option>
+          <option>Charla / Educación</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Edad (años o texto)</label>
+        <input id="r-age" placeholder="Ej. 29a o 8m" />
+      </div>
+      <div class="field">
+        <label>Sexo</label>
+        <select id="r-sex">
+          <option value="F">Femenino (F)</option>
+          <option value="M">Masculino (M)</option>
+          <option value="N/A">No aplica / Grupo</option>
+        </select>
+      </div>
+      <div class="field full">
+        <label>Código CIE-10 o buscar diagnóstico *</label>
+        <input id="r-cie-search" placeholder="Escribe J02, faringitis, embarazo, dengue..." autocomplete="off" oninput="onCieInput(this.value)" onfocus="onCieInput(this.value)" />
+        <div class="ac-list" id="cie-ac"></div>
+      </div>
+      <div class="field">
+        <label>Código CIE-10</label>
+        <input id="r-cie" placeholder="Ej. J02.9" />
+      </div>
+      <div class="field">
+        <label>Modalidad</label>
+        <select id="r-mod">
+          <option>Intramural</option>
+          <option>Extramural</option>
+        </select>
+      </div>
+      <div class="field full">
+        <label>Diagnóstico / Motivo principal *</label>
+        <input id="r-dx" placeholder="Ej. Faringitis aguda, no especificada" />
+      </div>
+      <div class="field full">
+        <label>Tipo de consulta</label>
+        <select id="r-visit">
+          <option>Primera</option>
+          <option>Subsecuente</option>
+        </select>
+      </div>
+      <div class="field full">
+        <label>Acciones realizadas</label>
+        <div class="check-row">
+          <label class="check-chip"><input type="checkbox" id="r-ex-rx" /> Receta</label>
+          <label class="check-chip"><input type="checkbox" id="r-ex-lab" /> Laboratorio</label>
+          <label class="check-chip"><input type="checkbox" id="r-ex-ref" /> Referencia</label>
+          <label class="check-chip"><input type="checkbox" id="r-ex-proc" /> Procedimiento</label>
+        </div>
+      </div>
+      <div class="field full">
+        <label>Notas breves (sin datos personales)</label>
+        <textarea id="r-notes" placeholder="Conducta, seguimiento, rotación o aprendizaje clave..."></textarea>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:6px;">
+      <button class="btn btn-outline" style="flex:1;" onclick="closeModal('modal-record')">Cancelar</button>
+      <button class="btn btn-primary" style="flex:2;" onclick="saveRecord()">Guardar atención</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: FOTO -->
+<div class="modal-backdrop" id="modal-photo" onclick="if(event.target===this) closeModal('modal-photo')">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <h3>Agregar evidencia fotográfica</h3>
+      <button class="icon-btn" onclick="closeModal('modal-photo')">×</button>
+    </div>
+    <div class="field">
+      <label>Elegir imagen o tomar foto *</label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+        <button class="btn btn-accent btn-sm" onclick="document.getElementById('ph-cam').click()">📸 Cámara</button>
+        <button class="btn btn-outline btn-sm" onclick="document.getElementById('ph-gal').click()">🖼️ Galería</button>
+      </div>
+      <input type="file" id="ph-cam" accept="image/*" capture="environment" style="display:none;" onchange="handlePhotoSelected(event)" />
+      <input type="file" id="ph-gal" accept="image/*" style="display:none;" onchange="handlePhotoSelected(event)" />
+      <div id="ph-preview-wrap" style="display:none;text-align:center;">
+        <img id="ph-preview-img" style="max-height:190px;max-width:100%;border-radius:10px;border:1px solid var(--border);" alt="Vista previa" />
+        <div class="muted small" id="ph-size-info"></div>
+      </div>
+    </div>
+    <div class="field"><label>Título de la actividad *</label><input id="ph-title" placeholder="Ej. Plática de lavado de manos" /></div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Categoría</label>
+        <select id="ph-cat">
+          <option>Charlas</option>
+          <option>Visitas</option>
+          <option>Controles</option>
+          <option>Campañas</option>
+          <option>Procedimientos</option>
+          <option>Sesiones / Otros</option>
+        </select>
+      </div>
+      <div class="field"><label>Fecha</label><input type="date" id="ph-date" /></div>
+    </div>
+    <div class="field"><label>Servicio / Lugar</label><input id="ph-place" placeholder="Ej. Consulta externa / Comunidad" /></div>
+    <div class="field"><label>Descripción para el anexo</label><textarea id="ph-desc" placeholder="Breve descripción de la actividad realizada (evita rostros o datos de pacientes)."></textarea></div>
+    <div style="display:flex;gap:8px;margin-top:6px;">
+      <button class="btn btn-outline" style="flex:1;" onclick="closeModal('modal-photo')">Cancelar</button>
+      <button class="btn btn-accent" style="flex:2;" onclick="savePhoto()">Guardar foto</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: LIGHTBOX -->
+<div class="modal-backdrop" id="modal-lightbox" onclick="if(event.target===this) closeModal('modal-lightbox')">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <h3 id="lb-title">Foto</h3>
+      <button class="icon-btn" onclick="closeModal('modal-lightbox')">×</button>
+    </div>
+    <img id="lb-img" class="lightbox-img" alt="Evidencia" />
+    <div style="margin-top:10px;">
+      <div class="small" style="font-weight:700;" id="lb-meta"></div>
+      <p class="muted small" id="lb-desc" style="margin:6px 0 12px;"></p>
+      <button class="btn btn-danger btn-block btn-sm" id="lb-del-btn">Eliminar esta foto</button>
+    </div>
+  </div>
+</div>
+
+<!-- HIDDEN PRINT AREA -->
+<div id="print-area"></div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  "use strict";
+
+  const MONTHS_ES = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+  const CORE_PHOTO_CATS = ["Charlas","Visitas","Controles","Campañas"];
+  const ALL_PHOTO_CATS = ["Charlas","Visitas","Controles","Campañas","Procedimientos","Sesiones / Otros"];
+
+  const REPORT_SECTIONS = [
+    { key: "s22", title: "2.2 Actividades Realizadas", placeholder: "Describe consultas, guardias, pase de visita, curaciones y rotación por servicios..." },
+    { key: "s23", title: "2.3 Resumen Intra y Extramurales", auto: true, placeholder: "Resumen cuantitativo y cualitativo de actividades dentro y fuera del hospital..." },
+    { key: "s24", title: "2.4 Actividades Comunitarias", placeholder: "Pláticas, talleres de promoción de la salud, campañas de vacunación o visitas..." },
+    { key: "s25", title: "2.5 Situación del Establecimiento", placeholder: "Infraestructura, insumos, fortalezas y áreas de oportunidad observadas..." },
+    { key: "s26", title: "2.6 Proyecto de Mejora", placeholder: "Propuesta concreta implementada o sugerida durante tu estancia..." },
+    { key: "s3",  title: "3. Responsabilidades y Organización", placeholder: "Roles asumidos en urgencias, piso, consulta externa y coordinación..." },
+    { key: "s4",  title: "4. Documentos Elaborados", placeholder: "Historias clínicas, notas de evolución, carteles educativos, reportes..." },
+    { key: "s5",  title: "5. Pendientes a Continuar", placeholder: "Casos de seguimiento comunitario o proyectos por concluir..." },
+    { key: "s6",  title: "6. Retroalimentación y Aprendizajes", placeholder: "Competencias clínicas adquiridas, áreas a reforzar y conclusiones..." },
+    { key: "s8",  title: "8. Firmas de Respaldo", placeholder: "Ej.\n_____________________________\nMédico Interno de Pregrado\n\n_____________________________\nJefatura de Enseñanza / Tutor" }
+  ];
+
+  // Frequent CIE-10 catalog (primary care & hospital internship)
+  const CIE10_LIST = [
+    ["J00","Rinofaringitis aguda (resfriado común)"],
+    ["J01.9","Sinusitis aguda, no especificada"],
+    ["J02.9","Faringitis aguda, no especificada"],
+    ["J03.9","Amigdalitis aguda, no especificada"],
+    ["J04.0","Laringitis aguda"],
+    ["J06.9","Infección aguda de vías respiratorias superiores"],
+    ["J18.9","Neumonía, no especificada"],
+    ["J20.9","Bronquitis aguda, no especificada"],
+    ["J45.9","Asma, no especificada"],
+    ["A09","Diarrea y gastroenteritis de presunto origen infeccioso"],
+    ["A97.9","Dengue, no especificado"],
+    ["A97.0","Dengue sin signos de alarma"],
+    ["A97.1","Dengue con signos de alarma"],
+    ["B34.9","Infección viral, no especificada"],
+    ["I10","Hipertensión esencial (primaria)"],
+    ["I11.9","Enfermedad cardíaca hipertensiva"],
+    ["I20.9","Angina de pecho, no especificada"],
+    ["I50.9","Insuficiencia cardíaca, no especificada"],
+    ["E11.9","Diabetes mellitus tipo 2 sin complicaciones"],
+    ["E10.9","Diabetes mellitus tipo 1 sin complicaciones"],
+    ["E14.9","Diabetes mellitus, no especificada"],
+    ["E66.9","Obesidad, no especificada"],
+    ["E78.5","Hiperlipidemia, no especificada"],
+    ["E03.9","Hipotiroidismo, no especificado"],
+    ["N39.0","Infección de vías urinarias, sitio no especificado"],
+    ["N30.0","Cistitis aguda"],
+    ["N10","Nefritis tubulointersticial aguda (pielonefritis)"],
+    ["N20.0","Cálculo del riñón"],
+    ["Z34.8","Supervisión de otros embarazos normales"],
+    ["Z34.0","Supervisión de primer embarazo normal"],
+    ["Z34.9","Supervisión de embarazo normal, no especificado"],
+    ["O14.9","Preeclampsia, no especificada"],
+    ["O23.4","Infección no especificada de vías urinarias en el embarazo"],
+    ["O80.9","Parto único espontáneo"],
+    ["Z00.1","Control de salud de rutina del niño (Niño sano)"],
+    ["Z00.0","Examen médico general"],
+    ["Z23","Necesidad de inmunización / vacunación"],
+    ["Z30.9","Asistencia para la anticoncepción, no especificada"],
+    ["K21.9","Enfermedad por reflujo gastroesofágico sin esofagitis"],
+    ["K29.7","Gastritis, no especificada"],
+    ["K35.8","Apendicitis aguda, otra y no especificada"],
+    ["K52.9","Colitis y gastroenteritis no infecciosas"],
+    ["K80.2","Cálculo de la vesícula biliar sin colecistitis"],
+    ["R10.4","Otros dolores abdominales y los no especificados"],
+    ["R50.9","Fiebre, no especificada"],
+    ["R51","Cefalea"],
+    ["R42","Mareo y desvanecimiento"],
+    ["R05","Tos"],
+    ["R06.0","Disnea"],
+    ["R11","Náusea y vómito"],
+    ["G43.9","Migraña, no especificada"],
+    ["M54.5","Lumbago no especificado"],
+    ["M79.1","Mialgia"],
+    ["L03.9","Celulitis de sitio no especificado"],
+    ["L08.9","Infección local de la piel y del tejido subcutáneo"],
+    ["L20.9","Dermatitis atópica, no especificada"],
+    ["L30.9","Dermatitis, no especificada"],
+    ["H10.9","Conjuntivitis, no especificada"],
+    ["H66.9","Otitis media, no especificada"],
+    ["S01.9","Herida de la cabeza, parte no especificada"],
+    ["S61.0","Herida de dedo(s) de la mano sin daño de uña"],
+    ["S93.4","Esguinces y torceduras del tobillo"],
+    ["T14.1","Herida de región no especificada del cuerpo"],
+    ["D50.9","Anemia por deficiencia de hierro, no especificada"],
+    ["F41.9","Trastorno de ansiedad, no especificado"],
+    ["F32.9","Episodio depresivo, no especificado"],
+    ["Z71.3","Consulta para instrucción y vigilancia dietética"]
+  ];
+
+  // Defaults personalized seamlessly
+  const DEFAULT_PROFILE = {
+    name: "Eros Antonio Enríquez Hernández",
+    role: "Médico Interno de Pregrado (IMP)",
+    period: "2026–2027",
+    univ: "Universidad para el Bienestar Benito Juárez García (UBBJ) — Sede Tierra Colorada",
+    hosp: "Hospital General de Jojutla Dr. Ernesto Meana San Román",
+    city: "Jojutla, Morelos",
+    id: "",
+    tutor: "",
+    dark: false
+  };
+
+  function defaultRows() {
+    return MONTHS_ES.map(m => ({ label: m, intra: 0, extra: 0 }));
+  }
+
+  const DEFAULT_REPORT = {
+    rows: defaultRows(),
+    includePhotos: true,
+    sections: {
+      s22: "", s23: "", s24: "", s25: "", s26: "", s3: "", s4: "", s5: "", s6: "",
+      s8: "_____________________________\nEros Antonio Enríquez Hernández\nMédico Interno de Pregrado\n\n_____________________________\nJefatura de Enseñanza / Tutor Clínico"
+    }
+  };
+
+  // Safe localStorage helpers
+  function loadJSON(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch { return fallback; }
+  }
+  function saveJSON(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { toast("Memoria local llena. Exporta respaldo."); }
+  }
+
+  // State
+  let profile = Object.assign({}, DEFAULT_PROFILE, loadJSON("bm_profile", {}));
+  let records = loadJSON("bm_records", null);
+  let report = Object.assign({}, DEFAULT_REPORT, loadJSON("bm_report", {}));
+  if (!Array.isArray(report.rows) || !report.rows.length) report.rows = defaultRows();
+  if (!report.sections) report.sections = Object.assign({}, DEFAULT_REPORT.sections);
+  let photosCache = [];
+  let pendingPhotoDataUrl = "";
+  let pendingPhotoBytes = 0;
+  let currentTab = "inicio";
+  let bitacoraView = "lista";
+
+  // Date helpers (timezone-safe!)
+  function todayISO() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+  function parseMonthIdx(iso) {
+    if (!iso || typeof iso !== "string") return -1;
+    const parts = iso.split("-");
+    const m = parseInt(parts[1], 10);
+    return (m >= 1 && m <= 12) ? m - 1 : -1;
+  }
+  function fmtDateShort(iso) {
+    if (!iso) return "";
+    const parts = iso.split("-");
+    if (parts.length !== 3) return iso;
+    const d = parseInt(parts[2], 10);
+    const m = parseInt(parts[1], 10) - 1;
+    const abbr = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"][m] || parts[1];
+    return `${String(d).padStart(2,"0")}-${abbr}-${parts[0]}`;
+  }
+  function esc(s) {
+    return String(s ?? "")
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  }
+  function uid() {
+    return "id_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2,7);
+  }
+  function isNative() {
+    return !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
+  }
+
+  // Toast
+  let toastTimer;
+  function toast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  // IndexedDB for compressed photos
+  const DB_NAME = "BitacoraMedDB";
+  const STORE = "photos";
+  let dbPromise = null;
+  function getDB() {
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise((resolve, reject) => {
+      if (!window.indexedDB) return reject(new Error("IndexedDB no disponible"));
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(STORE)) {
+          db.createObjectStore(STORE, { keyPath: "id" });
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    return dbPromise;
+  }
+  async function idbAll() {
+    try {
+      const db = await getDB();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE, "readonly");
+        const req = tx.objectStore(STORE).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    } catch { return []; }
+  }
+  async function idbPut(obj) {
+    const db = await getDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE, "readwrite");
+      tx.objectStore(STORE).put(obj);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+  async function idbDel(id) {
+    const db = await getDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE, "readwrite");
+      tx.objectStore(STORE).delete(id);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+  async function idbClear() {
+    const db = await getDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE, "readwrite");
+      tx.objectStore(STORE).clear();
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  // Realistic sample data (labeled demo: true so 1 tap removes them cleanly)
+  function buildSampleRecords() {
+    const yr = new Date().getFullYear();
+    const samples = [
+      { d:`${yr}-01-05`, t:"Consulta", age:"29a", sex:"F", cie:"J02.9", dx:"Faringitis aguda, no especificada", mod:"Intramural", v:"Primera", ex:["Receta"], notes:"Datos de ejemplo: tratamiento sintomático." },
+      { d:`${yr}-01-06`, t:"Consulta", age:"34a", sex:"F", cie:"J00", dx:"Rinofaringitis aguda (resfriado común)", mod:"Intramural", v:"Primera", ex:["Receta"], notes:"Datos de ejemplo." },
+      { d:`${yr}-01-08`, t:"Prenatal", age:"26a", sex:"F", cie:"Z34.8", dx:"Supervisión de otros embarazos normales", mod:"Intramural", v:"Subsecuente", ex:["Laboratorio"], notes:"Control 24 SDG, signos de alarma explicados." },
+      { d:`${yr}-01-14`, t:"Visita domiciliaria", age:"64a", sex:"M", cie:"I10", dx:"Hipertensión esencial (primaria)", mod:"Extramural", v:"Subsecuente", ex:["Receta"], notes:"Toma de TA en visita comunitaria." },
+      { d:`${yr}-02-03`, t:"Niño sano", age:"1a", sex:"M", cie:"Z00.1", dx:"Control de salud de rutina del niño (Niño sano)", mod:"Intramural", v:"Subsecuente", ex:[], notes:"Esquema de vacunación al día." },
+      { d:`${yr}-02-11`, t:"Urgencia", age:"42a", sex:"M", cie:"A97.0", dx:"Dengue sin signos de alarma", mod:"Intramural", v:"Primera", ex:["Laboratorio","Receta"], notes:"Hidratación oral y vigilancia de alarma." },
+      { d:`${yr}-02-18`, t:"Charla / Educación", age:"N/A", sex:"N/A", cie:"Z71.3", dx:"Consulta para instrucción y vigilancia dietética", mod:"Extramural", v:"Primera", ex:[], notes:"Sesión educativa comunitaria (18 asistentes)." },
+      { d:`${yr}-03-04`, t:"Control crónico", age:"58a", sex:"F", cie:"E11.9", dx:"Diabetes mellitus tipo 2 sin complicaciones", mod:"Intramural", v:"Subsecuente", ex:["Laboratorio","Receta"], notes:"Revisión de pies y glucosa capilar." },
+      { d:`${yr}-03-19`, t:"Visita domiciliaria", age:"71a", sex:"F", cie:"E11.9", dx:"Diabetes mellitus tipo 2 sin complicaciones", mod:"Extramural", v:"Subsecuente", ex:[], notes:"Seguimiento adherencia terapéutica." },
+      { d:`${yr}-04-07`, t:"Procedimiento / Cirugía", age:"23a", sex:"M", cie:"S61.0", dx:"Herida de dedo(s) de la mano sin daño de uña", mod:"Intramural", v:"Primera", ex:["Procedimiento"], notes:"Curación y sutura simple." }
+    ];
+    return samples.map(s => ({
+      id: uid(), date: s.d, type: s.t, age: s.age, sex: s.sex,
+      cie: s.cie, dx: s.dx, mod: s.mod, visit: s.v, extras: s.ex, notes: s.notes, demo: true
+    }));
+  }
+
+  if (records === null) {
+    records = buildSampleRecords();
+    saveJSON("bm_records", records);
+  }
+
+  // Native / Web file export bridge (safe in BOTH Chrome PWA and Capacitor APK!)
+  function utf8ToBase64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let binary = "";
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(binary);
+  }
+
+  async function saveOrShareFile(filename, content, mimeType) {
+    if (isNative() && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem && window.Capacitor.Plugins.Share) {
+      try {
+        const b64 = utf8ToBase64(content);
+        const res = await window.Capacitor.Plugins.Filesystem.writeFile({
+          path: filename,
+          data: b64,
+          directory: "CACHE"
+        });
+        await window.Capacitor.Plugins.Share.share({
+          title: filename,
+          url: res.uri,
+          dialogTitle: "Guardar o compartir " + filename
+        });
+        toast("Archivo listo para compartir: " + filename);
+        return;
+      } catch (err) {
+        if (err && String(err.message || err).toLowerCase().includes("cancel")) return;
+        toast("Usando descarga alternativa...");
+      }
+    }
+    try {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1000);
+      toast("Descargado: " + filename);
+    } catch {
+      toast("No se pudo exportar desde este visor.");
+    }
+  }
+
+  // Navigation
+  window.switchTab = function(tab) {
+    currentTab = tab;
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById("tab-" + tab).classList.add("active");
+    document.querySelector(`.nav-btn[data-tab="${tab}"]`).classList.add("active");
+    const fab = document.getElementById("fab-add");
+    if (tab === "ajustes" || tab === "informe") fab.classList.add("hidden");
+    else fab.classList.remove("hidden");
+    window.scrollTo({ top: 0, behavior: "instant" });
+    if (tab === "inicio") renderDashboard();
+    if (tab === "bitacora") renderBitacora();
+    if (tab === "fotos") renderPhotos();
+    if (tab === "informe") { renderAnnualTable(); renderReportPreview(); }
+    if (tab === "ajustes") renderStorageInfo();
+  };
+
+  window.onFabClick = function() {
+    if (currentTab === "fotos") openPhotoModal();
+    else openRecordModal();
+  };
+
+  window.closeModal = function(id) {
+    document.getElementById(id).classList.remove("open");
+    if (id === "modal-record") document.getElementById("cie-ac").classList.remove("open");
+  };
+
+  // Profile
+  function applyProfileUI() {
+    document.body.classList.toggle("dark", !!profile.dark);
+    document.getElementById("chk-dark").checked = !!profile.dark;
+    document.getElementById("p-name").value = profile.name || "";
+    document.getElementById("p-role").value = profile.role || "";
+    document.getElementById("p-period").value = profile.period || "";
+    document.getElementById("p-univ").value = profile.univ || "";
+    document.getElementById("p-hosp").value = profile.hosp || "";
+    document.getElementById("p-city").value = profile.city || "";
+    document.getElementById("p-id").value = profile.id || "";
+    document.getElementById("p-tutor").value = profile.tutor || "";
+
+    const firstName = (profile.name || "Doctor").trim().split(/\s+/)[0];
+    document.getElementById("dash-name").textContent = "Hola, " + firstName;
+    document.getElementById("dash-period").textContent = `${profile.role || "IMP"} · ${profile.period || ""}`;
+    document.getElementById("header-sub").textContent = (profile.hosp || "Bitácora clínica offline").slice(0, 42);
+    document.getElementById("env-badge").textContent = isNative() ? "APK Android" : "Offline";
+    document.getElementById("native-export-note").style.display = isNative() ? "block" : "none";
+  }
+
+  window.saveProfile = function() {
+    profile.name = document.getElementById("p-name").value;
+    profile.role = document.getElementById("p-role").value;
+    profile.period = document.getElementById("p-period").value;
+    profile.univ = document.getElementById("p-univ").value;
+    profile.hosp = document.getElementById("p-hosp").value;
+    profile.city = document.getElementById("p-city").value;
+    profile.id = document.getElementById("p-id").value;
+    profile.tutor = document.getElementById("p-tutor").value;
+    saveJSON("bm_profile", profile);
+    applyProfileUI();
+  };
+
+  window.toggleDark = function(val) {
+    profile.dark = !!val;
+    saveJSON("bm_profile", profile);
+    applyProfileUI();
+    renderDashboard();
+  };
+
+  // CIE-10 autocomplete
+  window.onCieInput = function(q) {
+    const listEl = document.getElementById("cie-ac");
+    const term = (q || "").trim().toLowerCase();
+    const matches = term
+      ? CIE10_LIST.filter(([c, d]) => c.toLowerCase().includes(term) || d.toLowerCase().includes(term)).slice(0, 12)
+      : CIE10_LIST.slice(0, 8);
+    if (!matches.length) {
+      listEl.classList.remove("open");
+      return;
+    }
+    listEl.innerHTML = matches.map(([c, d]) =>
+      `<div class="ac-item" onclick="pickCie('${esc(c)}','${esc(d)}')"><span class="ac-code">${esc(c)}</span>${esc(d)}</div>`
+    ).join("");
+    listEl.classList.add("open");
+  };
+
+  window.pickCie = function(code, desc) {
+    document.getElementById("r-cie").value = code;
+    document.getElementById("r-dx").value = desc;
+    document.getElementById("r-cie-search").value = `${code} — ${desc}`;
+    document.getElementById("cie-ac").classList.remove("open");
+  };
+
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("#r-cie-search") && !e.target.closest("#cie-ac")) {
+      document.getElementById("cie-ac").classList.remove("open");
+    }
+  });
+
+  // Record modal CRUD
+  window.openRecordModal = function(id) {
+    const rec = id ? records.find(r => r.id === id) : null;
+    document.getElementById("rec-modal-title").textContent = rec ? "Editar atención" : "Nueva atención";
+    document.getElementById("r-id").value = rec ? rec.id : "";
+    document.getElementById("r-date").value = rec ? rec.date : todayISO();
+    document.getElementById("r-type").value = rec ? rec.type : "Consulta";
+    document.getElementById("r-age").value = rec ? (rec.age || "") : "";
+    document.getElementById("r-sex").value = rec ? (rec.sex || "F") : "F";
+    document.getElementById("r-cie").value = rec ? (rec.cie || "") : "";
+    document.getElementById("r-dx").value = rec ? (rec.dx || "") : "";
+    document.getElementById("r-cie-search").value = rec ? (rec.cie ? `${rec.cie} — ${rec.dx}` : rec.dx) : "";
+    document.getElementById("r-mod").value = rec ? (rec.mod || "Intramural") : "Intramural";
+    document.getElementById("r-visit").value = rec ? (rec.visit || "Primera") : "Primera";
+    const ex = rec && Array.isArray(rec.extras) ? rec.extras : [];
+    document.getElementById("r-ex-rx").checked = ex.includes("Receta");
+    document.getElementById("r-ex-lab").checked = ex.includes("Laboratorio");
+    document.getElementById("r-ex-ref").checked = ex.includes("Referencia");
+    document.getElementById("r-ex-proc").checked = ex.includes("Procedimiento");
+    document.getElementById("r-notes").value = rec ? (rec.notes || "") : "";
+    document.getElementById("modal-record").classList.add("open");
+  };
+
+  window.saveRecord = function() {
+    const id = document.getElementById("r-id").value;
+    const date = document.getElementById("r-date").value || todayISO();
+    const dx = document.getElementById("r-dx").value.trim();
+    const cie = document.getElementById("r-cie").value.trim().toUpperCase();
+    if (!dx && !cie) {
+      toast("Escribe el diagnóstico o selecciona un código CIE-10");
+      return;
+    }
+    const extras = [];
+    if (document.getElementById("r-ex-rx").checked) extras.push("Receta");
+    if (document.getElementById("r-ex-lab").checked) extras.push("Laboratorio");
+    if (document.getElementById("r-ex-ref").checked) extras.push("Referencia");
+    if (document.getElementById("r-ex-proc").checked) extras.push("Procedimiento");
+
+    const obj = {
+      id: id || uid(),
+      date,
+      type: document.getElementById("r-type").value,
+      age: document.getElementById("r-age").value.trim(),
+      sex: document.getElementById("r-sex").value,
+      cie,
+      dx: dx || cie,
+      mod: document.getElementById("r-mod").value,
+      visit: document.getElementById("r-visit").value,
+      extras,
+      notes: document.getElementById("r-notes").value.trim(),
+      demo: false
+    };
+
+    if (id) {
+      const idx = records.findIndex(r => r.id === id);
+      if (idx >= 0) records[idx] = obj;
+    } else {
+      records.unshift(obj);
+    }
+    records.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    saveJSON("bm_records", records);
+    closeModal("modal-record");
+    toast(id ? "Atención actualizada" : "Atención guardada");
+    renderAll();
+  };
+
+  window.deleteRecord = function(id) {
+    if (!confirm("¿Eliminar este registro de la bitácora?")) return;
+    records = records.filter(r => r.id !== id);
+    saveJSON("bm_records", records);
+    toast("Registro eliminado");
+    renderAll();
+  };
+
+  // Rendering helpers
+  function recordCardHTML(r, compact) {
+    const modPill = r.mod === "Extramural"
+      ? `<span class="pill pill-extra">Extramural</span>`
+      : `<span class="pill pill-intra">Intramural</span>`;
+    const vPill = r.visit === "Primera"
+      ? `<span class="pill pill-first">Primera</span>`
+      : `<span class="pill pill-sub">Subsecuente</span>`;
+    const extrasHTML = (r.extras || []).map(x => `<span class="pill pill-sub">${esc(x)}</span>`).join("");
+    return `
+      <div class="rec-item">
+        <div class="rec-top">
+          <span class="rec-type">${esc(r.type)}</span>
+          <span class="rec-meta">${esc(fmtDateShort(r.date))}${r.age ? " · " + esc(r.age) : ""}${r.sex && r.sex !== "N/A" ? " · " + esc(r.sex) : ""}</span>
+        </div>
+        <div class="rec-dx">${esc(r.dx)}</div>
+        <div class="rec-tags">
+          ${r.cie ? `<span class="pill pill-cie">${esc(r.cie)}</span>` : ""}
+          ${modPill}
+          ${vPill}
+          ${extrasHTML}
+          ${r.demo ? `<span class="pill pill-demo">Ejemplo</span>` : ""}
+        </div>
+        ${!compact && r.notes ? `<div class="muted small" style="margin-top:6px;">${esc(r.notes)}</div>` : ""}
+        ${!compact ? `
+        <div class="rec-actions">
+          <button class="btn btn-sm btn-outline" onclick="openRecordModal('${esc(r.id)}')">Editar</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteRecord('${esc(r.id)}')">Eliminar</button>
+        </div>` : ""}
+      </div>`;
+  }
+
+  // Dashboard + SVG charts
+  function renderDashboard() {
+    const hasDemo = records.some(r => r.demo);
+    document.getElementById("demo-banner").style.display = hasDemo ? "flex" : "none";
+
+    const total = records.length;
+    const intra = records.filter(r => r.mod !== "Extramural").length;
+    const extra = records.filter(r => r.mod === "Extramural").length;
+    const first = records.filter(r => r.visit === "Primera").length;
+    const monthsActive = new Set(records.map(r => parseMonthIdx(r.date)).filter(i => i >= 0)).size;
+
+    document.getElementById("kpi-total").textContent = total;
+    document.getElementById("kpi-first-sub").textContent = `${first} primera vez`;
+    document.getElementById("kpi-intra").textContent = intra;
+    document.getElementById("kpi-intra-pct").textContent = total ? `${Math.round((intra/total)*100)}% del total` : "0%";
+    document.getElementById("kpi-extra").textContent = extra;
+    document.getElementById("kpi-extra-pct").textContent = total ? `${Math.round((extra/total)*100)}% del total` : "0%";
+    document.getElementById("kpi-photos").textContent = photosCache.length;
+
+    const coreDone = CORE_PHOTO_CATS.filter(c => photosCache.some(p => p.cat === c)).length;
+    document.getElementById("kpi-cat-sub").textContent = `${coreDone} / 4 básicas listas`;
+    document.getElementById("dash-months-pill").textContent = `${monthsActive} / 12 meses`;
+    document.getElementById("dash-prog-bar").style.width = `${Math.round((monthsActive/12)*100)}%`;
+
+    // Monthly stacked SVG chart
+    const mIntra = new Array(12).fill(0);
+    const mExtra = new Array(12).fill(0);
+    records.forEach(r => {
+      const idx = parseMonthIdx(r.date);
+      if (idx >= 0) {
+        if (r.mod === "Extramural") mExtra[idx]++;
+        else mIntra[idx]++;
+      }
+    });
+    const maxVal = Math.max(1, ...mIntra.map((v, i) => v + mExtra[i]));
+    const W = 360, H = 148, padL = 12, padB = 26, padT = 14, barW = 19;
+    const step = (W - padL * 2) / 12;
+    const chartH = H - padB - padT;
+    const mLetters = ["E","F","M","A","M","J","J","A","S","O","N","D"];
+    let bars = "";
+    for (let i = 0; i < 12; i++) {
+      const tot = mIntra[i] + mExtra[i];
+      const hi = (mIntra[i] / maxVal) * chartH;
+      const he = (mExtra[i] / maxVal) * chartH;
+      const x = padL + i * step + (step - barW) / 2;
+      const yi = padT + chartH - hi;
+      const ye = yi - he;
+      bars += `<g style="cursor:pointer" onclick="showMonthNote(${i},${mIntra[i]},${mExtra[i]})">
+        <rect x="${x}" y="${padT}" width="${barW}" height="${chartH}" rx="4" fill="${profile.dark ? '#1E293B' : '#EDF2F7'}" />
+        ${hi > 0 ? `<rect x="${x}" y="${yi}" width="${barW}" height="${hi}" rx="3" fill="#0B4F6C" />` : ""}
+        ${he > 0 ? `<rect x="${x}" y="${ye}" width="${barW}" height="${he}" rx="3" fill="#0D9488" />` : ""}
+        ${tot > 0 ? `<text x="${x + barW/2}" y="${ye - 3}" font-size="8.5" text-anchor="middle" fill="${profile.dark ? '#CBD5E1' : '#334155'}" font-weight="700">${tot}</text>` : ""}
+        <text x="${x + barW/2}" y="${H - 8}" font-size="9.5" text-anchor="middle" fill="${profile.dark ? '#94A3B8' : '#64748B'}" font-weight="700">${mLetters[i]}</text>
+      </g>`;
+    }
+    document.getElementById("chart-monthly").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="auto" role="img" aria-label="Gráfico mensual de atenciones">${bars}</svg>`;
+
+    // Types horizontal SVG bars
+    const typeCounts = {};
+    records.forEach(r => { typeCounts[r.type] = (typeCounts[r.type] || 0) + 1; });
+    const sortedTypes = Object.entries(typeCounts).sort((a,b) => b[1] - a[1]).slice(0, 6);
+    if (!sortedTypes.length) {
+      document.getElementById("chart-types").innerHTML = `<div class="muted small">Sin registros todavía. Toca ＋ para empezar.</div>`;
+    } else {
+      const palette = ["#0B4F6C","#0D9488","#0284C7","#D97706","#7C3AED","#DC2626"];
+      const tMax = sortedTypes[0][1];
+      document.getElementById("chart-types").innerHTML = sortedTypes.map(([name, cnt], idx) => {
+        const pct = Math.round((cnt / tMax) * 100);
+        return `<div style="margin-bottom:8px;">
+          <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;margin-bottom:3px;">
+            <span>${esc(name)}</span><span>${cnt}</span>
+          </div>
+          <div class="prog-track" style="height:10px;">
+            <div style="height:100%;width:${pct}%;background:${palette[idx % palette.length]};border-radius:999px;"></div>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    // Core 4 photo categories checklist
+    document.getElementById("dash-photo-cats").innerHTML = CORE_PHOTO_CATS.map(cat => {
+      const n = photosCache.filter(p => p.cat === cat).length;
+      return `<div class="cat-box ${n ? "ok" : ""}" onclick="openPhotoModal('${esc(cat)}')">
+        <div class="cat-name">${esc(cat)}</div>
+        <div class="cat-status">${n ? `✓ ${n} foto${n>1?"s":""}` : "falta la foto"}</div>
+      </div>`;
+    }).join("");
+
+    // Recent 4
+    const rec = records.slice(0, 4);
+    document.getElementById("dash-recent").innerHTML = rec.length
+      ? rec.map(r => recordCardHTML(r, true)).join("")
+      : `<div class="muted small">Aún no hay atenciones registradas.</div>`;
+  }
+
+  window.showMonthNote = function(idx, intra, extra) {
+    document.getElementById("chart-monthly-note").textContent =
+      `${MONTHS_ES[idx]}: ${intra + extra} total (${intra} intramurales · ${extra} extramurales)`;
+  };
+
+  // Bitácora
+  function populateMonthFilter() {
+    const sel = document.getElementById("f-month");
+    if (sel.options.length > 1) return;
+    MONTHS_ES.forEach((m, i) => {
+      const o = document.createElement("option");
+      o.value = String(i);
+      o.textContent = m;
+      sel.appendChild(o);
+    });
+  }
+
+  window.setBitacoraView = function(v) {
+    bitacoraView = v;
+    document.getElementById("seg-lista").classList.toggle("active", v === "lista");
+    document.getElementById("seg-stats").classList.toggle("active", v === "stats");
+    document.getElementById("bitacora-lista-view").style.display = v === "lista" ? "block" : "none";
+    document.getElementById("bitacora-stats-view").style.display = v === "stats" ? "block" : "none";
+    if (v === "stats") renderBitacoraStats();
+  };
+
+  function renderBitacora() {
+    populateMonthFilter();
+    const q = (document.getElementById("f-search").value || "").trim().toLowerCase();
+    const fm = document.getElementById("f-month").value;
+    const fmod = document.getElementById("f-mod").value;
+    const filtered = records.filter(r => {
+      if (fm !== "" && String(parseMonthIdx(r.date)) !== fm) return false;
+      if (fmod && r.mod !== fmod) return false;
+      if (q) {
+        const hay = `${r.dx} ${r.cie} ${r.type} ${r.notes}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    document.getElementById("bit-count").textContent = `${filtered.length} de ${records.length} registros`;
+    document.getElementById("bitacora-list").innerHTML = filtered.length
+      ? filtered.map(r => recordCardHTML(r, false)).join("")
+      : `<div class="card" style="text-align:center;"><div class="muted">Sin resultados con ese filtro.</div></div>`;
+    if (bitacoraView === "stats") renderBitacoraStats();
+  }
+
+  function renderBitacoraStats() {
+    const dxMap = {};
+    let sexF = 0, sexM = 0, sexNA = 0, rx = 0, lab = 0, ref = 0, proc = 0;
+    let ped = 0, adu = 0, may = 0;
+    records.forEach(r => {
+      const k = r.cie ? `${r.cie} · ${r.dx}` : r.dx;
+      dxMap[k] = (dxMap[k] || 0) + 1;
+      if (r.sex === "F") sexF++; else if (r.sex === "M") sexM++; else sexNA++;
+      const ex = r.extras || [];
+      if (ex.includes("Receta")) rx++;
+      if (ex.includes("Laboratorio")) lab++;
+      if (ex.includes("Referencia")) ref++;
+      if (ex.includes("Procedimiento")) proc++;
+      const ageStr = (r.age || "").toLowerCase();
+      if (ageStr.includes("m") || ageStr.includes("d")) ped++;
+      else {
+        const n = parseInt(ageStr, 10);
+        if (!isNaN(n)) { if (n < 18) ped++; else if (n < 60) adu++; else may++; }
+      }
+    });
+    const topDx = Object.entries(dxMap).sort((a,b) => b[1]-a[1]).slice(0, 8);
+    document.getElementById("stats-dx").innerHTML = topDx.length
+      ? topDx.map(([k,v]) => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px;"><span>${esc(k)}</span><strong>${v}</strong></div>`).join("")
+      : `<div class="muted small">Sin datos suficientes.</div>`;
+
+    document.getElementById("stats-demo").innerHTML = `
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin-bottom:10px;">
+        <div class="kpi" style="padding:8px;"><div class="kpi-label">Femenino</div><div class="kpi-val" style="font-size:20px;">${sexF}</div></div>
+        <div class="kpi" style="padding:8px;"><div class="kpi-label">Masculino</div><div class="kpi-val" style="font-size:20px;">${sexM}</div></div>
+        <div class="kpi" style="padding:8px;"><div class="kpi-label">Grupo / N/A</div><div class="kpi-val" style="font-size:20px;">${sexNA}</div></div>
+      </div>
+      <div class="muted small">Grupos etarios detectados: Pediátricos (<18a): <strong>${ped}</strong> · Adultos (18–59a): <strong>${adu}</strong> · Adultos mayores (≥60a): <strong>${may}</strong></div>`;
+
+    document.getElementById("stats-ops").innerHTML = `
+      <div class="check-row">
+        <span class="pill pill-intra">Recetas: ${rx}</span>
+        <span class="pill pill-extra">Laboratorios: ${lab}</span>
+        <span class="pill pill-first">Referencias: ${ref}</span>
+        <span class="pill pill-sub">Procedimientos: ${proc}</span>
+      </div>`;
+  }
+
+  // Photos (compressed in canvas -> IndexedDB)
+  window.openPhotoModal = function(presetCat) {
+    pendingPhotoDataUrl = "";
+    pendingPhotoBytes = 0;
+    document.getElementById("ph-preview-wrap").style.display = "none";
+    document.getElementById("ph-title").value = "";
+    document.getElementById("ph-date").value = todayISO();
+    document.getElementById("ph-place").value = profile.hosp ? profile.hosp.split("Dr.")[0].trim() : "";
+    document.getElementById("ph-desc").value = "";
+    document.getElementById("ph-cam").value = "";
+    document.getElementById("ph-gal").value = "";
+    if (presetCat) document.getElementById("ph-cat").value = presetCat;
+    document.getElementById("modal-photo").classList.add("open");
+  };
+
+  function compressImage(file, maxDim, quality) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width, h = img.height;
+          if (w > h && w > maxDim) { h = Math.round(h * maxDim / w); w = maxDim; }
+          else if (h >= w && h > maxDim) { w = Math.round(w * maxDim / h); h = maxDim; }
+          const canvas = document.createElement("canvas");
+          canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL("image/jpeg", quality);
+          const bytes = Math.round((dataUrl.length * 3) / 4);
+          resolve({ dataUrl, bytes, w, h });
+        };
+        img.onerror = reject;
+        img.src = ev.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  window.handlePhotoSelected = async function(ev) {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    try {
+      const res = await compressImage(file, 900, 0.78);
+      pendingPhotoDataUrl = res.dataUrl;
+      pendingPhotoBytes = res.bytes;
+      document.getElementById("ph-preview-img").src = res.dataUrl;
+      document.getElementById("ph-size-info").textContent = `Comprimida: ${res.w}×${res.h} px (~${Math.round(res.bytes/1024)} KB)`;
+      document.getElementById("ph-preview-wrap").style.display = "block";
+    } catch {
+      toast("No se pudo procesar esa imagen.");
+    }
+  };
+
+  window.savePhoto = async function() {
+    if (!pendingPhotoDataUrl) { toast("Primero toma o elige una foto."); return; }
+    const title = document.getElementById("ph-title").value.trim() || "Actividad clínica";
+    const obj = {
+      id: uid(),
+      title,
+      cat: document.getElementById("ph-cat").value,
+      date: document.getElementById("ph-date").value || todayISO(),
+      place: document.getElementById("ph-place").value.trim(),
+      desc: document.getElementById("ph-desc").value.trim(),
+      dataUrl: pendingPhotoDataUrl,
+      bytes: pendingPhotoBytes
+    };
+    try {
+      await idbPut(obj);
+      photosCache.unshift(obj);
+      closeModal("modal-photo");
+      toast("Foto guardada offline");
+      renderAll();
+    } catch {
+      toast("Error al guardar foto en dispositivo");
+    }
+  };
+
+  window.viewPhoto = function(id) {
+    const p = photosCache.find(x => x.id === id);
+    if (!p) return;
+    document.getElementById("lb-title").textContent = p.title;
+    document.getElementById("lb-img").src = p.dataUrl;
+    document.getElementById("lb-meta").textContent = `${p.cat} · ${fmtDateShort(p.date)}${p.place ? " · " + p.place : ""}`;
+    document.getElementById("lb-desc").textContent = p.desc || "Sin descripción.";
+    document.getElementById("lb-del-btn").onclick = async () => {
+      if (!confirm("¿Eliminar esta foto definitivamente?")) return;
+      await idbDel(p.id);
+      photosCache = photosCache.filter(x => x.id !== p.id);
+      closeModal("modal-lightbox");
+      toast("Foto eliminada");
+      renderAll();
+    };
+    document.getElementById("modal-lightbox").classList.add("open");
+  };
+
+  function renderPhotos() {
+    document.getElementById("photo-cat-grid").innerHTML = CORE_PHOTO_CATS.map(cat => {
+      const n = photosCache.filter(p => p.cat === cat).length;
+      return `<div class="cat-box ${n ? "ok" : ""}" onclick="openPhotoModal('${esc(cat)}')">
+        <div class="cat-name">${esc(cat)}</div>
+        <div class="cat-status">${n ? `✓ ${n} foto${n>1?"s":""}` : "falta la foto"}</div>
+      </div>`;
+    }).join("");
+
+    const fcat = document.getElementById("f-photo-cat").value;
+    const list = photosCache.filter(p => !fcat || p.cat === fcat);
+    document.getElementById("photo-gallery").innerHTML = list.length
+      ? list.map(p => `
+        <div class="photo-card">
+          <img class="photo-thumb" src="${p.dataUrl}" alt="${esc(p.title)}" onclick="viewPhoto('${esc(p.id)}')" />
+          <div class="photo-body">
+            <div class="photo-title">${esc(p.title)}</div>
+            <div class="photo-meta">${esc(p.cat)} · ${esc(fmtDateShort(p.date))}</div>
+            <button class="btn btn-sm btn-outline btn-block" onclick="viewPhoto('${esc(p.id)}')">Ver / Gestionar</button>
+          </div>
+        </div>`).join("")
+      : `<div class="card" style="grid-column:1/-1;text-align:center;"><div class="muted">No hay fotos todavía. Toca una categoría o «＋ Subir foto».</div></div>`;
+  }
+
+  // Annual Table & Report
+  function renderAnnualTable() {
+    const tb = document.getElementById("annual-tbody");
+    let sumI = 0, sumE = 0;
+    tb.innerHTML = report.rows.map((r, i) => {
+      const iv = parseInt(r.intra, 10) || 0;
+      const ev = parseInt(r.extra, 10) || 0;
+      sumI += iv; sumE += ev;
+      return `<tr>
+        <td class="month-col"><input value="${esc(r.label)}" style="width:100%;text-align:left;font-weight:600;" onchange="updateRow(${i},'label',this.value)" /></td>
+        <td><input type="number" min="0" value="${iv}" oninput="updateRow(${i},'intra',this.value)" /></td>
+        <td><input type="number" min="0" value="${ev}" oninput="updateRow(${i},'extra',this.value)" /></td>
+        <td style="font-weight:800;">${iv + ev}</td>
+      </tr>`;
+    }).join("");
+    document.getElementById("t-intra").textContent = sumI;
+    document.getElementById("t-extra").textContent = sumE;
+    document.getElementById("t-total").textContent = sumI + sumE;
+    document.getElementById("chk-include-photos").checked = report.includePhotos !== false;
+  }
+
+  window.updateRow = function(idx, field, val) {
+    if (!report.rows[idx]) return;
+    report.rows[idx][field] = (field === "label") ? val : Math.max(0, parseInt(val, 10) || 0);
+    saveJSON("bm_report", report);
+    let sumI = 0, sumE = 0;
+    report.rows.forEach((r, i) => {
+      const iv = parseInt(r.intra, 10) || 0;
+      const ev = parseInt(r.extra, 10) || 0;
+      sumI += iv; sumE += ev;
+      const tr = document.querySelectorAll("#annual-tbody tr")[i];
+      if (tr) tr.children[3].textContent = iv + ev;
+    });
+    document.getElementById("t-intra").textContent = sumI;
+    document.getElementById("t-extra").textContent = sumE;
+    document.getElementById("t-total").textContent = sumI + sumE;
+    renderReportPreview();
+  };
+
+  window.addCustomMonthRow = function() {
+    report.rows.push({ label: "Mes extra / Rotación", intra: 0, extra: 0 });
+    saveJSON("bm_report", report);
+    renderAnnualTable();
+    renderReportPreview();
+    toast("Fila agregada");
+  };
+
+  window.autofillTableFromLog = function() {
+    const counts = MONTHS_ES.map(() => ({ intra: 0, extra: 0 }));
+    records.forEach(r => {
+      const idx = parseMonthIdx(r.date);
+      if (idx >= 0) {
+        if (r.mod === "Extramural") counts[idx].extra++;
+        else counts[idx].intra++;
+      }
+    });
+    report.rows = MONTHS_ES.map((m, i) => ({
+      label: m,
+      intra: counts[i].intra,
+      extra: counts[i].extra
+    }));
+    saveJSON("bm_report", report);
+    renderAnnualTable();
+    renderReportPreview();
+    toast("¡Tabla llenada automáticamente desde tu bitácora!");
+  };
+
+  function renderReportSectionsEditor() {
+    const wrap = document.getElementById("report-sections");
+    wrap.innerHTML = REPORT_SECTIONS.map((s, idx) => `
+      <details class="sec-acc" ${idx === 0 ? "open" : ""}>
+        <summary>${esc(s.title)}</summary>
+        <div class="sec-body">
+          ${s.auto ? `<button class="btn btn-sm btn-accent" style="margin-bottom:8px;" onclick="autoWriteSummary23()">⚡ Redactar desde mis números</button>` : ""}
+          <textarea id="sec-${s.key}" placeholder="${esc(s.placeholder)}" oninput="saveSection('${s.key}', this.value)">${esc(report.sections[s.key] || "")}</textarea>
+        </div>
+      </details>
+    `).join("");
+  }
+
+  window.saveSection = function(key, val) {
+    report.sections[key] = val;
+    saveJSON("bm_report", report);
+  };
+
+  window.saveReportField = function(key, val) {
+    report[key] = val;
+    saveJSON("bm_report", report);
+    renderReportPreview();
+  };
+
+  window.autoWriteSummary23 = function() {
+    let sumI = 0, sumE = 0;
+    report.rows.forEach(r => { sumI += parseInt(r.intra,10)||0; sumE += parseInt(r.extra,10)||0; });
+    const tot = sumI + sumE;
+    const pIntra = tot ? Math.round((sumI/tot)*100) : 0;
+    const pExtra = tot ? Math.round((sumE/tot)*100) : 0;
+    const text = `Durante el período ${profile.period || "evaluado"} en ${profile.hosp || "la unidad sede"}, se registraron un total de ${tot} atenciones documentadas en la bitácora clínica: ${sumI} atenciones intramurales (${pIntra}%) y ${sumE} atenciones extramurales (${pExtra}%), respaldadas con ${photosCache.length} evidencias fotográficas organizadas por categoría.`;
+    report.sections.s23 = text;
+    saveJSON("bm_report", report);
+    const ta = document.getElementById("sec-s23");
+    if (ta) ta.value = text;
+    renderReportPreview();
+    toast("Resumen 2.3 generado");
+  };
+
+  function buildReportHTML(forWord) {
+    let sumI = 0, sumE = 0;
+    const rowsHtml = report.rows.map(r => {
+      const iv = parseInt(r.intra,10)||0, ev = parseInt(r.extra,10)||0;
+      sumI += iv; sumE += ev;
+      return `<tr><td style="text-align:left;">${esc(r.label)}</td><td style="text-align:center;">${iv}</td><td style="text-align:center;">${ev}</td><td style="text-align:center;"><strong>${iv+ev}</strong></td></tr>`;
+    }).join("");
+
+    const secHtml = REPORT_SECTIONS.map(s => {
+      const body = (report.sections[s.key] || "").trim();
+      const formatted = body ? esc(body).replace(/\n/g, "<br/>") : "<em>(Sin redactar aún)</em>";
+      return `<h3 style="color:#0B4F6C;margin:16px 0 6px;font-size:12pt;">${esc(s.title)}</h3><p style="margin:0 0 10px;text-align:justify;">${formatted}</p>`;
+    }).join("");
+
+    let photosHtml = "";
+    if (report.includePhotos !== false && photosCache.length) {
+      const items = photosCache.map((p, i) => `
+        <div class="photo-print-item" style="margin-bottom:16px;page-break-inside:avoid;">
+          <p style="margin:0 0 4px;"><strong>Figura ${i+1}. ${esc(p.title)}</strong> (${esc(p.cat)} · ${esc(fmtDateShort(p.date))})</p>
+          <img src="${p.dataUrl}" style="max-width:100%;max-height:300px;border:1px solid #CBD5E1;" alt="${esc(p.title)}" />
+          ${p.desc ? `<p style="margin:4px 0 0;font-size:11pt;color:#334155;">${esc(p.desc)}${p.place ? " — " + esc(p.place) : ""}</p>` : ""}
+        </div>`).join("");
+      photosHtml = `<div class="page-break" ${forWord ? 'style="page-break-before:always;"' : ""}>
+        <h2 style="color:#0B4F6C;font-size:13pt;margin:18px 0 10px;">7. Anexos Fotográficos</h2>${items}
+      </div>`;
+    }
+
+    return `
+      <div style="font-family:Arial,sans-serif;font-size:12pt;line-height:1.5;color:#000000;">
+        <div style="text-align:center;padding:24px 0 18px;border-bottom:3px solid #0B4F6C;margin-bottom:20px;">
+          <p style="margin:0;font-size:12pt;font-weight:bold;color:#0B4F6C;">${esc(profile.univ || "")}</p>
+          <h1 style="margin:14px 0 6px;font-size:16pt;color:#0B4F6C;">INFORME FINAL DE ACTIVIDADES</h1>
+          <p style="margin:0;font-size:12pt;">${esc(profile.role || "")} · Período ${esc(profile.period || "")}</p>
+          <p style="margin:14px 0 0;font-size:12pt;"><strong>Sede:</strong> ${esc(profile.hosp || "")}${profile.city ? " — " + esc(profile.city) : ""}</p>
+          <p style="margin:6px 0 0;font-size:12pt;"><strong>Elaboró:</strong> ${esc(profile.name || "")}${profile.id ? " · Matrícula: " + esc(profile.id) : ""}</p>
+          ${profile.tutor ? `<p style="margin:4px 0 0;font-size:12pt;"><strong>Tutor / Enseñanza:</strong> ${esc(profile.tutor)}</p>` : ""}
+        </div>
+
+        <h2 style="color:#0B4F6C;font-size:13pt;margin:12px 0 8px;">1. Resumen Mensual de Atenciones</h2>
+        <table style="width:100%;border-collapse:collapse;font-size:11pt;margin-bottom:16px;">
+          <thead>
+            <tr>
+              <th style="border:1px solid #000;background:#E2E8F0;padding:6px;text-align:left;">Mes / Período</th>
+              <th style="border:1px solid #000;background:#E2E8F0;padding:6px;">Intramural</th>
+              <th style="border:1px solid #000;background:#E2E8F0;padding:6px;">Extramural</th>
+              <th style="border:1px solid #000;background:#E2E8F0;padding:6px;">Total</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+          <tfoot>
+            <tr>
+              <td style="border:1px solid #000;padding:6px;font-weight:bold;">TOTAL ANUAL</td>
+              <td style="border:1px solid #000;padding:6px;text-align:center;font-weight:bold;">${sumI}</td>
+              <td style="border:1px solid #000;padding:6px;text-align:center;font-weight:bold;">${sumE}</td>
+              <td style="border:1px solid #000;padding:6px;text-align:center;font-weight:bold;">${sumI+sumE}</td>
+            </tr>
+          </tfoot>
+        </table>
+
+        <h2 style="color:#0B4F6C;font-size:13pt;margin:18px 0 8px;">2. Desarrollo del Informe</h2>
+        ${secHtml}
+        ${photosHtml}
+      </div>`;
+  }
+
+  function renderReportPreview() {
+    document.getElementById("report-preview").innerHTML = buildReportHTML(false);
+  }
+
+  // Exports
+  window.exportWord = function() {
+    const inner = buildReportHTML(true);
+    const doc = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+      <head><meta charset="utf-8"><title>Informe Final BitácoraMed</title>
+      <style>body{font-family:Arial,sans-serif;font-size:12pt;line-height:1.5;} @page{margin:2cm;}</style></head>
+      <body>${inner}</body></html>`;
+    const stamp = todayISO();
+    saveOrShareFile(`Informe_Final_BitacoraMed_${stamp}.doc`, "\ufeff" + doc, "application/msword");
+  };
+
+  window.exportPrintableHTML = function() {
+    const inner = buildReportHTML(true);
+    const page = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Informe Final BitácoraMed</title>
+      <style>body{font-family:Arial,sans-serif;font-size:12pt;line-height:1.5;max-width:820px;margin:24px auto;padding:0 16px;color:#000;}
+      .no-print{background:#E0F2FE;padding:10px 14px;border-radius:8px;margin-bottom:16px;text-align:center;}
+      @media print{.no-print{display:none;} @page{margin:2cm;} .page-break{page-break-before:always;}}</style></head>
+      <body><div class="no-print"><button onclick="window.print()" style="padding:10px 18px;font-weight:bold;background:#0B4F6C;color:#fff;border:none;border-radius:8px;cursor:pointer;">Imprimir / Guardar como PDF</button></div>${inner}</body></html>`;
+    saveOrShareFile(`Informe_Imprimible_${todayISO()}.html`, page, "text/html;charset=utf-8");
+  };
+
+  window.exportPDF = function() {
+    document.getElementById("print-area").innerHTML = buildReportHTML(true);
+    if (isNative()) {
+      toast("Si tu visor APK no abre Impresión, usa «HTML imprimible».");
+    }
+    setTimeout(() => {
+      try { window.print(); }
+      catch { exportPrintableHTML(); }
+    }, 120);
+  };
+
+  window.exportCSV = function() {
+    const cols = ["Fecha","Tipo","Edad","Sexo","CIE-10","Diagnostico","Modalidad","Consulta","Extras","Notas"];
+    const q = v => `"${String(v ?? "").replace(/"/g,'""')}"`;
+    const lines = [cols.map(q).join(",")];
+    records.forEach(r => {
+      lines.push([
+        r.date, r.type, r.age, r.sex, r.cie, r.dx, r.mod, r.visit,
+        (r.extras || []).join("; "), r.notes
+      ].map(q).join(","));
+    });
+    saveOrShareFile(`BitacoraMed_${todayISO()}.csv`, "\ufeff" + lines.join("\r\n"), "text/csv;charset=utf-8");
+  };
+
+  // Backup JSON (includes photos!)
+  window.exportBackupJSON = async function() {
+    const allPhotos = await idbAll();
+    const payload = {
+      app: "BitacoraMed",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      profile,
+      records,
+      report,
+      photos: allPhotos
+    };
+    saveOrShareFile(`Respaldo_BitacoraMed_${todayISO()}.json`, JSON.stringify(payload), "application/json");
+  };
+
+  window.importBackupJSON = function(ev) {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      try {
+        const data = JSON.parse(e.target.result);
+        if (data.profile) { profile = Object.assign({}, DEFAULT_PROFILE, data.profile); saveJSON("bm_profile", profile); }
+        if (Array.isArray(data.records)) { records = data.records; saveJSON("bm_records", records); }
+        if (data.report) { report = Object.assign({}, DEFAULT_REPORT, data.report); saveJSON("bm_report", report); }
+        if (Array.isArray(data.photos)) {
+          await idbClear();
+          for (const p of data.photos) await idbPut(p);
+          photosCache = await idbAll();
+        }
+        applyProfileUI();
+        renderReportSectionsEditor();
+        renderAll();
+        toast("Respaldo restaurado correctamente");
+      } catch {
+        toast("Archivo JSON inválido");
+      }
+      ev.target.value = "";
+    };
+    reader.readAsText(file);
+  };
+
+  window.loadSampleData = function(ask) {
+    if (ask && !confirm("¿Agregar nuevamente los 10 registros de ejemplo?")) return;
+    const existing = records.filter(r => !r.demo);
+    records = [...buildSampleRecords(), ...existing].sort((a,b) => (b.date||"").localeCompare(a.date||""));
+    saveJSON("bm_records", records);
+    renderAll();
+    toast("Datos de ejemplo cargados");
+  };
+
+  window.clearDemoOnly = function() {
+    if (!confirm("¿Borrar únicamente los registros marcados como Ejemplo? Tus datos reales se conservan.")) return;
+    records = records.filter(r => !r.demo);
+    saveJSON("bm_records", records);
+    renderAll();
+    toast("Ejemplos eliminados");
+  };
+
+  window.resetAllData = async function() {
+    if (!confirm("¿Seguro? Esto borrará TODOS tus registros, informe y fotos de este teléfono.")) return;
+    records = [];
+    report = JSON.parse(JSON.stringify(DEFAULT_REPORT));
+    await idbClear();
+    photosCache = [];
+    saveJSON("bm_records", records);
+    saveJSON("bm_report", report);
+    renderReportSectionsEditor();
+    renderAll();
+    toast("Aplicación reiniciada");
+  };
+
+  function renderStorageInfo() {
+    let lsBytes = 0;
+    try {
+      for (const k of ["bm_profile","bm_records","bm_report"]) {
+        lsBytes += (localStorage.getItem(k) || "").length * 2;
+      }
+    } catch {}
+    const phBytes = photosCache.reduce((s, p) => s + (p.bytes || 0), 0);
+    document.getElementById("storage-info").textContent =
+      `Registros: ${records.length} (~${(lsBytes/1024).toFixed(1)} KB) · Fotos: ${photosCache.length} (~${(phBytes/1024/1024).toFixed(2)} MB en IndexedDB)`;
+  }
+
+  function renderAll() {
+    renderDashboard();
+    renderBitacora();
+    renderPhotos();
+    renderAnnualTable();
+    renderReportPreview();
+    renderStorageInfo();
+  }
+
+  // Register Service Worker ONLY on HTTP(S) PWA (never inside Capacitor APK)
+  if ("serviceWorker" in navigator && !isNative() && location.protocol.startsWith("http")) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
+
+  // Init
+  (async function init() {
+    applyProfileUI();
+    renderReportSectionsEditor();
+    photosCache = await idbAll();
+    photosCache.sort((a,b) => (b.date||"").localeCompare(a.date||""));
+    renderAll();
+  })();
+})();
+</script>
+</body>
+</html>
