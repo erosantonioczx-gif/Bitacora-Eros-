@@ -1,14 +1,14 @@
 {
-  "name": "BitácoraMed — Bitácora Clínica e Informe Final",
+  "name": "BitácoraMed v2 — Bitácora Clínica IMP",
   "short_name": "BitácoraMed",
-  "description": "Bitácora clínica diaria offline, evidencia fotográfica e informe final anual exportable a Word, PDF y Excel/CSV.",
-  "lang": "es-MX",
-  "start_url": "./",
+  "description": "Bitácora clínica offline con 520 códigos CIE-10, turnos G/PG/N/D/V/C, permutas, .ics, checklist NOM-004, escalas médicas, evidencias fotográficas e Informe Final.",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0B4F6C",
   "theme_color": "#0B4F6C",
+  "lang": "es-MX",
   "icons": [
     {
       "src": "./icon-192.png",
